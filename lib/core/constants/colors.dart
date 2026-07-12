@@ -19,7 +19,7 @@ abstract class AppColors {
     calender_card,
     contact_us,
     exam_card,
-    folder_card,
+    calender_card,
     community_card,
     stars_card,
     homework_card,
@@ -30,11 +30,10 @@ abstract class AppColors {
     calender_card,
     contact_us,
     exam_card,
-    folder_card,
+    calender_card,
     community_card,
     stars_card,
     homework_card,
   ];
 
-// --- profile ---
 }

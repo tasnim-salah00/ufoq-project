@@ -1,205 +1,204 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ofuq/features/teacher/presentation/cubit/teacher_state.dart';
+import '../../../../core/constants/strings.dart';
+import '../cubit/teacher_cubit.dart';
 import '../widgets/build_appBar.dart';
+import '../widgets/curve_background.dart';
 
-class calender extends StatefulWidget {
-  const calender({super.key});
+class Calender extends StatefulWidget {
+  const Calender({super.key});
 
   @override
-  State<calender> createState() => _TeacherSchedulePageState();
+  State<Calender> createState() => Calender_State();
 }
 
-class _TeacherSchedulePageState extends State<calender> {
-  int selectedDayIndex = 0;
+class Calender_State extends State<Calender> {
+  String? selected_day; // يحتفظ باليوم المحدد دون إعادة تعيينه مع كل Build
 
-  final List<String> days = [
-    "الأحد",
-    "الأثنين",
-    "الثلاثاء",
-    "الأربعاء",
-    "الخميس",
-  ];
-
-  final Map<int, List<Map<String, dynamic>>> weeklySchedule = {
-    0: [
-      {
-        "time": "08:00 ص",
-        "subject": "رياضيات - جبر",
-        "room": "الثامن",
-        "color": Colors.cyanAccent
-      },
-      {
-        "time": "10:15 ص",
-        "subject": "رياضيات - هندسة",
-        "room": "التاسع",
-        "color": Colors.purpleAccent
-      },
-      {
-        "time": "12:30 م",
-        "subject": "نشاط لاصفي",
-        "room": "القاعة الكبرى",
-        "color": Colors.orangeAccent
-      },
-    ],
-    1: [
-      {
-        "time": "08:00 ص",
-        "subject": "فيزياء",
-        "room": "التاسع",
-        "color": Colors.redAccent
-      },
-      {
-        "time": "09:30 ص",
-        "subject": "كيمياء",
-        "room": "الثامن",
-        "color": Colors.greenAccent
-      },
-    ],
-    2: [
-      {
-        "time": "11:00 ص",
-        "subject": "رياضيات - جبر",
-        "room": "السابع",
-        "color": Colors.cyanAccent
-      },
-      {
-        "time": "01:00 م",
-        "subject": "مذاكرة مفاجئة",
-        "room": "الثامن",
-        "color": Colors.pinkAccent
-      },
-    ],
-    3: [
-      {
-        "time": "08:30 ص",
-        "subject": "علوم حيوية",
-        "room": "التاسع",
-        "color": Colors.lightGreenAccent
-      },
-      {
-        "time": "10:15 ص",
-        "subject": "رياضيات - هندسة",
-        "room": "الثامن",
-        "color": Colors.purpleAccent
-      },
-    ],
-    4: [
-      {
-        "time": "09:00 ص",
-        "subject": "مراجعة عامة",
-        "room": "القاعة الكبرى",
-        "color": Colors.amberAccent
-      },
-    ],
-  };
+  @override
+  void initState() {
+    super.initState();
+    context.read<teacher_cubit>().get_calender_cub();
+  }
 
   @override
   Widget build(BuildContext context) {
-    List<Map<String, dynamic>> todayLessons =
-        weeklySchedule[selectedDayIndex] ?? [];
-
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF1A0B22),
-              Color(0xFF4A2B5D),
-            ],
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 280,
+            child: CustomPaint(
+              painter: CurvePainter(),
+              child: Container(),
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              BuildAppbar(
-                shape: Icons.arrow_back_ios_outlined,
-                title: 'جدول الحصص',
-              ),
-              const SizedBox(
-                height: 30,
-              ),
-              SizedBox(
-                height: 90,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                  ),
-                  itemCount: days.length,
-                  itemBuilder: (context, index) => _buildDayItem(index),
+          SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BuildAppbar(
+                  title: "          " + time_table,
                 ),
-              ),
-              const SizedBox(height: 20),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 25),
-                child: Text(
-                  "حصص اليوم",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: todayLessons.isEmpty
-                    ? const Center(
-                        child: Text(
-                          "لا يوجد حصص لهذا اليوم",
-                          style: TextStyle(color: Colors.white54, fontSize: 16),
+                const SizedBox(height: 20),
+
+                // شريط الأيام الأفقي كما هي قادمة من السيرفر
+                BlocBuilder<teacher_cubit, teacher_state>(
+                  builder: (context, state) {
+                    if (state is success_calender) {
+                      // جلب الأيام الفريدة وتثبيتها كما هي بدون تغيير حالة الأحرف لكي تطابق الريسبونس تماماً
+                      final unique_days = state.periods.map((period) => period.day.toString()).toSet().toList();
+
+                      // تحديد اليوم الأول كقيمة افتراضية عند الإقلاع فقط
+                      if (selected_day == null && unique_days.isNotEmpty) {
+                        selected_day = unique_days.first;
+                      }
+
+                      return SizedBox(
+                        height: 90,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: unique_days.length,
+                          itemBuilder: (context, index) {
+                            String day = unique_days[index];
+                            bool isSelected = selected_day == day;
+
+                            return _buildDayItem(day, isSelected, () {
+                              setState(() {
+                                selected_day = day; // التبديل بين الأيام بسلاسة
+                              });
+                            });
+                          },
                         ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(20),
-                        itemCount: todayLessons.length,
-                        itemBuilder: (context, index) {
-                          var lesson = todayLessons[index];
-                          return _buildLessonTile(
-                            lesson["time"],
-                            lesson["subject"],
-                            lesson["room"],
-                            lesson["color"],
+                      );
+                    } else if (state is loading_calender) {
+                      return const SizedBox(height: 90);
+                    }
+                    return const SizedBox();
+                  },
+                ),
+                const SizedBox(height: 35),
+
+                // عنوان قائمة الحصص اليومية
+                BlocBuilder<teacher_cubit, teacher_state>(
+                  builder: (context, state) {
+                    if (state is success_calender && selected_day != null) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 8),
+                        child: Text(
+                          today_table,
+                          style: const TextStyle(
+                            color: Color(0xFF6A3258),
+                            fontSize: 18,
+                          ),
+                        ),
+                      );
+                    }
+                    return const SizedBox();
+                  },
+                ),
+
+                // قائمة عرض الحصص المفلترة بحسب اليوم المحدد
+                Expanded(
+                  child: BlocBuilder<teacher_cubit, teacher_state>(
+                    builder: (context, state) {
+                      if (state is success_calender) {
+                        if (selected_day == null) return const SizedBox();
+
+                        // الفلترة بالتطابق المباشر والمطابق تماماً لنص السيرفر
+                        final today_lessons = state.periods
+                            .where((period) => period.day.toString() == selected_day)
+                            .toList();
+
+                        if (today_lessons.isEmpty) {
+                          return const Center(
+                            child: Text(
+                              "No lessons for this day",
+                              style: TextStyle(color: Colors.black45, fontSize: 16),
+                            ),
                           );
-                        },
-                      ),
-              ),
-            ],
+                        }
+
+                        return ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                          itemCount: today_lessons.length,
+                          itemBuilder: (context, index) {
+                            final lesson = today_lessons[index];
+
+                            // تنسيق وعرض الوقت
+                            String formattedTime = lesson.first_time;
+                            if (formattedTime.length > 5) {
+                              formattedTime = formattedTime.substring(0, 5);
+                            }
+
+                            return _buildLessonTile(
+                              time: formattedTime,
+                              subject: lesson.subject_name,
+                              room: lesson.classroom_name,
+                              sub_class: lesson.subclass_name,
+                              color: const Color(0xFF8E4A77),
+                            );
+                          },
+                        );
+                      } else if (state is failure_calender) {
+                        return const Center(
+                          child: Text("Failed to load time table"),
+                        );
+                      } else {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xFF8E4A77),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                )
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildDayItem(int index) {
-    bool isSelected = selectedDayIndex == index;
+  // ويدجت زر اليوم (يعرض النص القادم من الريسبونس مباشرة)
+  Widget _buildDayItem(String day, bool isSelected, VoidCallback onTap) {
     return GestureDetector(
-      onTap: () => setState(() => selectedDayIndex = index),
+      onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 250),
         margin: const EdgeInsets.only(right: 12),
-        width: 70,
+        width: 95, // زيادة العرض قليلاً ليتناسب مع الكلمات الإنجليزية المستلمة مثل sunday
         decoration: BoxDecoration(
           color: isSelected
-              ? Colors.white.withOpacity(0.2)
-              : Colors.white.withOpacity(0.05),
+              ? Colors.white.withOpacity(0.28)
+              : Colors.white.withOpacity(0.08),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected
-                ? Colors.cyanAccent.withOpacity(0.5)
-                : Colors.white60,
+            color: isSelected ? Colors.white : Colors.white24,
+            width: isSelected ? 1.6 : 1,
           ),
+          boxShadow: isSelected
+              ? [BoxShadow(color: Colors.white.withOpacity(0.1), blurRadius: 8)]
+              : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              days[index],
+              day, // يعرض القيمة كما هي قادمة (مثل sunday أو Sunday)
               style: TextStyle(
-                color: isSelected ? Colors.cyanAccent : Colors.white,
+                color: Colors.white,
                 fontSize: 14,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),
             ),
           ],
@@ -208,92 +207,90 @@ class _TeacherSchedulePageState extends State<calender> {
     );
   }
 
-  Widget _buildLessonTile(
-    String time,
-    String subject,
-    String room,
-    Color color,
-  ) {
+  Widget _buildLessonTile({
+    required String time,
+    required String subject,
+    required String room,
+    required String sub_class,
+    required Color color,
+  }) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
-      height: 100,
+      margin: const EdgeInsets.only(bottom: 16),
+      height: 95,
       child: Row(
         children: [
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                time,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+          SizedBox(
+            width: 55,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  time,
+                  style: const TextStyle(
+                    color: Color(0xFF6A3258),
+                    fontSize: 14,
+                  ),
                 ),
-              ),
-              const SizedBox(
-                height: 5,
-              ),
-              Container(
-                width: 2,
-                height: 40,
-                color: Colors.white12,
-              ),
-            ],
+                const SizedBox(height: 5),
+                Container(
+                  width: 2,
+                  height: 35,
+                  color: Colors.grey.shade300,
+                ),
+              ],
+            ),
           ),
-          const SizedBox(
-            width: 20,
-          ),
+          const SizedBox(width: 15),
           Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: Container(
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
-                    border: Border(
-                      right: BorderSide(
-                        color: color,
-                        width: 4,
-                      ),
+            child: Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border(
+                  right: BorderSide(
+                    color: color,
+                    width: 4,
+                  ),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    subject,
+                    style: const TextStyle(
+                      color: Color(0xFF2D2D2D),
+                      fontSize: 16,
                     ),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: 5),
+                  Row(
                     children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        color: Colors.black45,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 5),
                       Text(
-                        subject,
+                        "$room   -    $sub_class",
                         style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
+                          color: Colors.black54,
+                          fontSize: 13,
                         ),
-                      ),
-                      const SizedBox(
-                        height: 5,
-                      ),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.location_on_outlined,
-                            color: Colors.white54,
-                            size: 16,
-                          ),
-                          const SizedBox(
-                            width: 5,
-                          ),
-                          Text(
-                            room,
-                            style: const TextStyle(
-                              color: Colors.white54,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
           ),

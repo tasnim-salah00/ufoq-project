@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ofuq/core/cache/cache_helper.dart';
 import '../errors/exceptions.dart';
 import 'api_consumer.dart';
 import 'end_points.dart';
@@ -9,6 +10,10 @@ class DioConsumer extends ApiConsumer {
 
   DioConsumer({required this.dio}) {
     dio.options.baseUrl = EndPoint.baseUrl;
+    dio.options.headers = {
+      'Accept': 'application/json',
+      "Authorization": "Bearer $saved_token",
+    };
     dio.interceptors.add(LogInterceptor(
       request: true,
       requestHeader: true,
@@ -20,68 +25,48 @@ class DioConsumer extends ApiConsumer {
   }
 
   @override
-  Future<dynamic> post({
-    required String baseURL,
-    required dynamic data,
-    required String id,
-  }) async {
-    try {
-      final response = await dio.post(
-        baseURL + '/' + id,
-        data: data,
-      );
-      return response.data;
-    } on DioException catch (e) {
-      handleDioExceptions(e);
-    }
-  }
-
-  @override
-  Future<dynamic> patch({
-    required String baseURL,
-    required dynamic data,
-    required String id,
-  }) async {
-    try {
-      final response = await dio.patch(
-        baseURL + '/' + id,
-        data: data,
-      );
-      return response.data;
-    } on DioException catch (e) {
-      handleDioExceptions(e);
-    }
-  }
-
-  @override
-  Future<bool> delete({
-    required String baseURL,
-    required String id,
-  }) async {
-    bool isDelete = false;
-    try {
-      response = await dio.delete(
-        baseURL + '/' + id,
-      );
-      isDelete = true;
-    } on DioException catch (e) {
-      handleDioExceptions(e);
-    }
-    return isDelete;
-  }
-
-  @override
   Future<dynamic> get({
-    required String baseURL,
-    required String id,
+    required String URL,
   }) async {
     try {
       response = await dio.get(
-        baseURL + '/' + id,
+        URL,
       );
     } on DioException catch (e) {
       handleDioExceptions(e);
     }
     return response.data;
+  }
+
+  @override
+  Future<dynamic> post({
+    required String URL,
+    required dynamic data,
+  }) async {
+    try {
+      final response = await dio.post(
+        URL,
+        data: data,
+      );
+      return response.data;
+    } on DioException catch (e) {
+      handleDioExceptions(e);
+    }
+  }
+
+  @override
+  Future<dynamic> put({
+    required String URL,
+    required dynamic data,
+  }) async {
+    try {
+      final response = await dio.post(
+        URL,
+        data: data,
+      );
+      return response.data;
+    } on DioException catch (e) {
+      handleDioExceptions(e);
+    }
   }
 }

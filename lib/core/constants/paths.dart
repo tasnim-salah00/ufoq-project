@@ -1,25 +1,19 @@
-//Teacher
-
-//home
 import 'package:flutter/cupertino.dart';
+import 'package:ofuq/features/teacher/presentation/screens/classes.dart';
 import 'package:ofuq/features/teacher/presentation/screens/homeworks.dart';
+import '../../features/teacher/presentation/screens/attendance.dart';
 import '../../features/teacher/presentation/screens/calender.dart';
-import '../../features/teacher/presentation/screens/community.dart';
-import '../../features/teacher/presentation/screens/files_of_students.dart';
-import '../../features/teacher/presentation/screens/lose.dart';
-import '../../features/teacher/presentation/screens/notifications.dart';
-import '../../features/teacher/presentation/screens/stars.dart';
-import '../../features/teacher/presentation/screens/state_of_exam.dart';
+import '../../features/teacher/presentation/screens/notification.dart';
 
 final List<Widget> index_of_pages = [
-  const notifications(),
-  const calender(),
-  const lose(),
-  const state_of_exam(),
-  const files_of_students(),
-  const community(),
-  const give_points(),
-  const homework(),
+  const Notifications(),
+  const Calender(),
+  const Center(),
+  const Attendance(),
+  const Classes(),
+  const Center(),
+  const Center(),
+  const HomeworkManagement(),
 ];
 
 List<String> path_of_icons = [

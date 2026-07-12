@@ -2,12 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class BuildAppbar extends StatelessWidget {
-  final IconData shape;
   final String title;
 
   BuildAppbar({
     super.key,
-    required this.shape,
     required this.title,
   });
 
@@ -16,15 +14,8 @@ class BuildAppbar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(15),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          IconButton(
-            icon: Icon(
-              shape,
-              color: Colors.white,
-            ),
-            onPressed: () => Navigator.pop(context),
-          ),
           Text(
             title,
             style: const TextStyle(

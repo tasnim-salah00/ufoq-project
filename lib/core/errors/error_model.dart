@@ -1,14 +1,13 @@
-import '../api/end_points.dart';
+import 'package:ofuq/core/api/api_keys.dart';
 
 class ErrorModel {
-  final int status;
-  final String errorMessage;
+  final String error_message;
 
-  ErrorModel({required this.status, required this.errorMessage});
+  ErrorModel({required this.error_message});
+
   factory ErrorModel.fromJson(Map<String, dynamic> jsonData) {
     return ErrorModel(
-      status: jsonData[ApiKey.status],
-      errorMessage: jsonData[ApiKey.error_message],
+      error_message: jsonData[api_keys.message],
     );
   }
 }
